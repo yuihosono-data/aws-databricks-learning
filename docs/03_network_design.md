@@ -2,53 +2,48 @@
 
 ## 1. Objective
 
-Design a customer-managed VPC for an AWS Databricks classic workspace.
+Design a customer-managed VPC for an AWS Databricks Classic Workspace.
 
-The objective is to understand AWS networking components and their roles in a Databricks deployment.
+The purpose of this document is to understand the network architecture and its requirements before implementing it in AWS.
 
-**Target AWS Region:** `ap-northeast-1` (Tokyo)
+**Current status: Design proposed / Implementation on hold**
 
-## 2. Network Architecture
+## 2. Target Region
 
-The planned architecture consists of:
+- AWS Region: `ap-northeast-1` (Tokyo)
+- Target platform: Databricks on AWS
+- Workspace type: Classic Workspace
 
-- One VPC
-- Two private subnets in separate Availability Zones
-- One public subnet for the NAT Gateway
-- One Internet Gateway
-- Route Tables
-- Security Group
-- Network ACLs
+Note: The existing Databricks trial workspace is located in Sydney (`ap-southeast-2`). This network design targets a separate Tokyo workspace and cannot be directly associated with the Sydney workspace.
 
-Databricks compute resources will be deployed in the private subnets.
+## 3. Proposed Network Architecture
 
-## 3. CIDR Allocation
+### VPC
 
-| Resource | CIDR | Purpose |
+- VPC CIDR: `10.20.0.0/24`
+
+### Subnets
+
+| Subnet | CIDR | Purpose |
 |---|---|---|
-| VPC | `10.20.0.0/24` | Databricks network |
-| Private Subnet A | `10.20.0.0/26` | Databricks compute |
-| Private Subnet B | `10.20.0.64/26` | Databricks compute |
+| Private Subnet A | `10.20.0.0/26` | Databricks resources |
+| Private Subnet B | `10.20.0.64/26` | Databricks resources |
 | Public Subnet | `10.20.0.128/27` | NAT Gateway |
 
-The two private subnets must be placed in different Availability Zones.
+The subnet layout is a preliminary learning proposal. Final CIDR ranges and subnet sizes must be validated against the current Databricks network requirements.
 
-The proposed CIDR ranges are for learning purposes and must be checked for overlap with existing networks before deployment.
+## 4. Proposed Components
 
-## 4. Network Components
+- VPC
+- Private Subnets (multiple Availability Zones)
+- Public Subnet
+- Internet Gateway (IGW)
+- NAT Gateway
+- Route Tables
+- Security Groups
+- Network ACLs (NACLs)
 
-| Component | Purpose |
-|---|---|
-| VPC | Isolated virtual network |
-| Private Subnets | Host Databricks compute resources |
-| Public Subnet | Host the NAT Gateway |
-| Internet Gateway | Connect the VPC to the internet |
-| NAT Gateway | Allow outbound internet access from private subnets |
-| Route Tables | Control network traffic routing |
-| Security Group | Control instance-level traffic |
-| Network ACL | Control subnet-level traffic |
-
-## 5. Routing Design
+## 5. Proposed Routing
 
 ### Public Route Table
 
@@ -64,28 +59,59 @@ The proposed CIDR ranges are for learning purposes and must be checked for overl
 | VPC CIDR | Local |
 | `0.0.0.0/0` | NAT Gateway |
 
-## 6. Availability and Cost Considerations
+## 6. Cost Considerations
 
-- Use two private subnets in separate Availability Zones.
-- Use one NAT Gateway initially to limit learning costs.
-- A single NAT Gateway introduces an Availability Zone dependency and is not a highly available production design.
-- NAT Gateway incurs hourly and data processing charges.
-- Do not create the NAT Gateway until the deployment and cost implications have been reviewed.
+Network components have different pricing characteristics.
 
-## 7. Progress
+| Component | Cost consideration |
+|---|---|
+| VPC | No additional charge |
+| Subnets | No additional charge |
+| Route Tables | No additional charge |
+| Security Groups | No additional charge |
+| Network ACLs | No additional charge |
+| Internet Gateway | No additional charge |
+| NAT Gateway | Hourly charge and data processing charge |
+| Public IPv4 | Hourly charge |
 
-- [x] Define target AWS Region
-- [x] Draft VPC CIDR allocation
-- [x] Identify required network components
-- [x] Draft routing design
-- [ ] Confirm CIDR does not overlap with existing networks
-- [ ] Select Availability Zones
-- [ ] Validate Security Group and Network ACL rules
-- [ ] Review NAT Gateway costs
-- [ ] Provision network resources
+A NAT Gateway can generate ongoing costs even when there is little or no traffic.
 
-## 8. References
+For this reason, continuous deployment is not planned under the current learning budget.
 
-- [Databricks: Configure a customer-managed VPC](https://docs.databricks.com/aws/en/security/network/classic/customer-managed-vpc)
-- [Databricks: Subnet sizing](https://docs.databricks.com/aws/en/security/network/classic/network-sizing)
-- [AWS: VPC documentation](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html)
+## 7. Implementation Decision
+
+Network implementation is currently on hold.
+
+Reasons:
+
+- The monthly learning budget is limited.
+- NAT Gateway and public IPv4 can generate fixed hourly costs.
+- Creating and deleting the network repeatedly would limit the value of continuous hands-on testing.
+- Network requirements should be validated against the actual target Databricks Workspace and its region.
+
+The network architecture will be studied through design documents and Terraform configuration before provisioning resources.
+
+Actual deployment will be reconsidered when a suitable environment and budget are available.
+
+## 8. Progress
+
+| Item | Status |
+|---|---|
+| Target region proposed | Completed |
+| VPC CIDR proposed | Completed |
+| Subnet layout proposed | Completed |
+| Network components identified | Completed |
+| Routing design drafted | Completed |
+| Databricks network requirements validation | Pending |
+| CIDR overlap validation | Pending |
+| Security Group / NACL design | Pending |
+| NAT Gateway cost review | Completed |
+| AWS resource provisioning | On hold |
+
+## 9. Next Steps
+
+1. Continue with S3 configuration.
+2. Configure IAM permissions for Databricks to access S3.
+3. Study VPC and subnet requirements.
+4. Prepare Terraform configuration for the proposed network.
+5. Revisit actual network provisioning when the budget and environment allow it.
