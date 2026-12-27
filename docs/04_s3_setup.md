@@ -13,14 +13,18 @@ Create an Amazon S3 bucket in the Tokyo region as the storage layer for the AWS 
 | Bucket namespace | Account Regional namespace |
 | Bucket name prefix | `visidea-databricks-lab` |
 | Object Ownership | ACLs disabled |
-| Block Public Access | Enabled |
+| Block Public Access | Block all public access enabled |
 | Bucket Versioning | Disabled |
 | Default Encryption | SSE-S3 |
 | Default Storage Class | Standard |
 
 Note: AWS automatically appends an account- and region-specific suffix to the bucket name.
 
+The complete bucket name is intentionally not recorded in this document.
+
 ## 3. Folder Structure
+
+The following prefixes were created:
 
 ```text
 visidea-databricks-lab/
@@ -35,22 +39,31 @@ visidea-databricks-lab/
 | `processed/` | Store cleaned and transformed data |
 | `curated/` | Store data prepared for analytics and business use |
 
-Note: S3 uses object key prefixes to represent folder-like structures.
+Note: S3 uses object key prefixes to represent folder-like structures. These are not physical directories.
 
-## 4. Security
+## 4. Security Configuration
 
 - Block all public access is enabled.
 - ACLs are disabled.
 - Default encryption uses SSE-S3.
 - No custom encryption key is specified for individual folders.
 
-## 5. Cost Considerations
+## 5. Region Considerations
+
+- The S3 bucket is located in Tokyo (`ap-northeast-1`).
+- The existing Databricks trial workspace is located in Sydney (`ap-southeast-2`).
+- S3 access across AWS regions is possible, provided that authentication and permissions are configured correctly.
+- Cross-region data transfer may incur additional costs.
+- A Tokyo Databricks workspace may be used for future same-region integration testing.
+
+## 6. Cost Considerations
 
 - S3 storage and requests are charged based on usage.
-- An empty bucket does not incur meaningful storage charges.
+- An empty bucket has no meaningful storage cost.
 - Standard storage class is used for this learning environment.
+- No NAT Gateway is required merely to create this S3 bucket.
 
-## 6. Progress
+## 7. Progress
 
 | Item | Status |
 |---|---|
@@ -60,3 +73,5 @@ Note: S3 uses object key prefixes to represent folder-like structures.
 | `raw/` created | Completed |
 | `processed/` created | Completed |
 | `curated/` created | Completed |
+| IAM permissions for Databricks | Pending |
+| Databricks S3 access test | Pending |
