@@ -1,134 +1,70 @@
 # 02. IAM Role Configuration
 
-## 1. Overview
+## 1. Objective
 
-This document describes the creation of an AWS IAM Role that allows Databricks to access AWS resources.
+Create an IAM role that allows Databricks to access and manage AWS resources required for the workspace infrastructure.
 
-The IAM Role is configured using cross-account access with an External ID.
-
-## 2. Architecture
-
-Databricks accesses AWS resources through an IAM Role.
-
-- AWS Account: Customer AWS account
-- Databricks AWS Account ID: `414351767826`
-- IAM Role Name: `databricks-cross-account-role`
-- AWS Region: `ap-northeast-1` (Tokyo)
-- Authentication: Cross-account IAM Role
-- External ID: Databricks Account ID
-
-## 3. Why IAM Role Is Required
-
-Databricks needs permission to access AWS resources such as S3.
-
-Cross-account IAM Role access allows Databricks to assume a role in the customer's AWS account without sharing long-term AWS credentials.
-
-The configuration consists of two policies:
-
-- **Trust Policy**: Defines who can assume the IAM Role.
-- **Permission Policy**: Defines which AWS resources and actions the role can access.
-
-## 4. Trust Policy Configuration
-
-### 4.1 Trusted Entity
-
-Configure the following settings when creating the IAM Role:
-
-| Setting | Value |
-|---|---|
-| Trusted entity type | AWS account |
-| AWS account | Another AWS account |
-| Account ID | `414351767826` |
-| Require external ID | Enabled |
-| External ID | Databricks Account ID |
-| Require MFA | Disabled |
-
-Note: `414351767826` is the Databricks AWS account ID, not the customer's AWS account ID.
-
-### 4.2 Trust Relationship
-
-The trust policy allows the Databricks AWS account to assume the IAM Role.
-
-The Principal must be:
-
-`arn:aws:iam::414351767826:root`
-
-The condition uses `sts:ExternalId` to verify the Databricks Account ID.
-
-Do not commit the actual External ID or other account-specific identifiers to this repository.
-
-## 5. IAM Role Creation
-
-### 5.1 Role Information
+## 2. Configuration
 
 | Item | Value |
 |---|---|
-| Role name | `databricks-cross-account-role` |
-| Trusted entity | AWS account |
-| Permissions at creation | None |
-| Creation status | Completed |
+| IAM Role Name | `databricks-cross-account-role` |
+| Databricks AWS Account ID | `414351767826` |
+| Target AWS Region | `ap-northeast-1` (Tokyo) |
+| VPC Configuration | Customer-managed VPC (planned) |
 
-### 5.2 Permission Policy
+## 3. Trust Policy
 
-No permission policy was attached during initial role creation.
+The trust relationship allows Databricks to assume the IAM role.
 
-The permission policy will be configured after deciding the Databricks network deployment type.
+- Principal: `arn:aws:iam::414351767826:root`
+- External ID: Databricks Account ID
+- MFA requirement: Disabled
 
-Avoid attaching broad policies such as `AdministratorAccess`.
+The External ID must match the Databricks Account ID.
 
-## 6. Network Design Considerations
+## 4. Permission Policy
 
-The deployment approach is being evaluated.
+### Policy Details
 
-The current learning objective is to simulate a practical AWS Databricks environment, including:
+| Item | Value |
+|---|---|
+| Policy Name | `Databricks-CustomerManagedVPC` |
+| Policy Type | Customer inline |
+| Status | Created and attached to the IAM role |
+| Configuration | Customer-managed VPC with default restrictions |
 
-- VPC
-- Subnets
-- Route Tables
-- Security Groups
-- S3
-- IAM
+### Purpose
 
-Customer-managed VPC is being considered to gain hands-on experience with AWS networking.
+This policy grants the EC2 and related IAM permissions required by Databricks to manage compute infrastructure in a customer-managed VPC.
 
-The final decision must also consider the monthly cost target.
+The policy was created based on the standard Databricks AWS permissions for customer-managed VPC deployments.
 
-## 7. Cost Considerations
+**Note:** The policy has been created and attached. Its suitability will be re-evaluated if the network architecture or deployment restrictions change.
 
-The target monthly cost for this learning environment is approximately JPY 3,000.
+## 5. Security Considerations
 
-Resources requiring particular attention:
+- Do not commit AWS Account IDs, Databricks Account IDs, IAM Role ARNs, or External IDs to the public repository.
+- Never store access keys, secrets, or credentials in GitHub.
+- Use the minimum permissions required for the selected deployment architecture.
+- Review IAM permissions before production use.
 
-- NAT Gateway
-- Databricks Workspace and Compute
-- Public IPv4 addresses
-- S3 storage and requests
+## 6. Cost Considerations
 
-Avoid keeping chargeable resources running when they are not needed.
+- IAM Role and IAM Policy creation do not normally incur AWS charges.
+- No chargeable network or compute resources have been created as part of this IAM setup.
+- NAT Gateway, EC2, Databricks compute, and other billable resources will be evaluated before provisioning.
 
-## 8. Implementation Checklist
+## 7. Progress
 
-- [x] Log in to AWS Console
-- [x] Confirm AWS Billing
-- [x] Create monthly AWS Budget (USD 10)
-- [x] Log in to Databricks Account Console (AWS)
 - [x] Create IAM Role
-- [x] Configure the Databricks AWS account as the trusted principal
-- [ ] Save and verify the corrected Trust Policy
-- [ ] Create and attach the required Permission Policy
-- [ ] Register the IAM Role in Databricks as a Credential Configuration
-- [ ] Configure S3 Storage
-- [ ] Configure VPC and networking
-- [ ] Create Databricks Workspace
+- [x] Configure Trust Policy
+- [x] Create and attach Customer-managed VPC permission policy
+- [ ] Validate network architecture
+- [ ] Create VPC and networking resources
+- [ ] Configure Databricks credential configuration
 
-## 9. References
+## 8. References
 
-- [Databricks: Create a Unity Catalog-enabled workspace](https://docs.databricks.com/aws/en/admin/workspace/create-uc-workspace)
-- [AWS IAM Documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html)
-
-## 10. Security Notes
-
-- Do not commit AWS account IDs, Databricks Account IDs, External IDs, or IAM Role ARNs.
-- Never commit access keys, secret keys, or other credentials.
-- Use least-privilege IAM permissions.
-- Review AWS Billing after creating chargeable resources.
+- [Databricks: Create a workspace using the AWS account console](https://docs.databricks.com/aws/en/admin/workspace/create-uc-workspace)
+- [AWS IAM documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html)
