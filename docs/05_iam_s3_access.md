@@ -1,60 +1,81 @@
-# 05. IAM Role for S3 Access
+# 05. IAM Configuration for Databricks S3 Access
 
 ## 1. Objective
 
-Design IAM permissions that allow Databricks to access an Amazon S3 bucket securely.
+Configure secure access from Databricks to the Amazon S3 bucket using AWS IAM and Unity Catalog.
 
-The goal is to understand AWS IAM roles and policies for cross-service access.
+Target environment:
 
-## 2. Target Resources
+- AWS Region: ap-northeast-1 (Tokyo)
+- Databricks Workspace: visidea-databricks-tokyo
+- S3 bucket: visidea-databricks-lab (bucket name prefix)
+- Access: Read and write
 
-| Resource | Configuration |
-|---|---|
-| AWS Region | `ap-northeast-1` (Tokyo) |
-| S3 Bucket | `visidea-databricks-lab` (prefix only) |
-| Required Access | Read and write |
-| Public Access | Disabled |
+## 2. Architecture Overview
 
-## 3. IAM Design
+Databricks will access Amazon S3 through Unity Catalog.
 
-The following components will be considered:
+Planned components:
 
-- IAM Role
-- Trust Policy
-- Permission Policy
-- S3 Bucket Policy (if required)
+1. AWS IAM Role
+2. IAM Trust Policy
+3. IAM Permission Policy
+4. Databricks Storage Credential
+5. Databricks External Location
 
-### Trust Policy
+The IAM Role for S3 data access will be separate from the existing customer-managed VPC role.
 
-Defines which principal is allowed to assume the IAM Role.
+## 3. Existing IAM Role
 
-### Permission Policy
+An IAM Role named `databricks-cross-account-role` has already been created.
 
-Defines which AWS actions are allowed after the role is assumed.
+Purpose:
+- Customer-managed VPC infrastructure for Databricks Classic compute.
+
+Important:
+- This role is not intended for S3 data access.
+- Its permissions must not be reused automatically for this integration.
+- A separate least-privilege IAM Role will be configured for S3 access.
 
 ## 4. Security Principles
 
-- Grant only the minimum permissions required.
-- Avoid public access.
-- Restrict access to the intended S3 bucket.
-- Do not store credentials or secret values in GitHub.
-- Prefer temporary credentials over long-term access keys.
+- Follow the principle of least privilege.
+- Block all public access to the S3 bucket.
+- Grant access only to the required bucket and prefixes.
+- Do not store AWS credentials or sensitive account information in GitHub.
+- Prefer temporary credentials through IAM roles.
+- Keep infrastructure permissions separate from data access permissions.
 
-## 5. Implementation Status
+## 5. Authentication Approach
 
-| Item | Status |
+Preferred approach:
+
+Use the Unity Catalog IAM Role integration for the Tokyo Serverless Workspace.
+
+The exact trust relationship and permission policy will be determined based on the Databricks setup flow and the authentication method supported by the workspace.
+
+Automated setup will be evaluated before manually creating IAM resources.
+
+## 6. Implementation Status
+
+| Task | Status |
 |---|---|
-| IAM architecture review | Pending |
-| IAM Role design | Pending |
-| Trust Policy design | Pending |
-| S3 Permission Policy | Pending |
-| Databricks integration | Pending |
-| S3 read/write test | Pending |
+| S3 bucket creation | Completed |
+| IAM access design | Completed |
+| Authentication method verification | Pending |
+| IAM Role creation | Pending |
+| IAM Trust Policy | Pending |
+| IAM Permission Policy | Pending |
+| Storage Credential | Pending |
+| External Location | Pending |
+| S3 read/write validation | Pending |
 
-## 6. Notes
+## 7. Next Steps
 
-The existing `databricks-cross-account-role` was created for the Databricks customer-managed VPC integration.
-
-It should not automatically be treated as the IAM role for S3 data access.
-
-The appropriate authentication method must be confirmed based on the target Databricks Workspace type and storage configuration.
+1. Open the External Locations setup in Databricks.
+2. Check whether automated setup is available.
+3. Review the required AWS IAM permissions.
+4. Configure the IAM Role.
+5. Create the Storage Credential.
+6. Create the External Location.
+7. Validate read and write access to S3.
