@@ -13,9 +13,9 @@ Target environment:
 
 ## 2. Architecture Overview
 
-Databricks will access Amazon S3 through Unity Catalog.
+Databricks accesses Amazon S3 through Unity Catalog.
 
-Planned components:
+Components:
 
 1. AWS IAM Role
 2. IAM Trust Policy
@@ -23,21 +23,65 @@ Planned components:
 4. Databricks Storage Credential
 5. Databricks External Location
 
-The IAM Role for S3 data access will be separate from the existing customer-managed VPC role.
+The IAM Role for S3 data access is separate from the existing customer-managed VPC role.
 
 ## 3. Existing IAM Role
 
-An IAM Role named `databricks-cross-account-role` has already been created.
+An IAM Role named `databricks-cross-account-role` was previously created.
 
 Purpose:
 - Customer-managed VPC infrastructure for Databricks Classic compute.
 
 Important:
 - This role is not intended for S3 data access.
-- Its permissions must not be reused automatically for this integration.
-- A separate least-privilege IAM Role will be configured for S3 access.
+- Its permissions are not reused for this integration.
+- A separate least-privilege IAM Role is used for S3 access.
 
-## 4. Security Principles
+## 4. Authentication Approach
+
+Databricks Unity Catalog automated setup was selected.
+
+The automated setup creates the required AWS IAM resources and configures the Databricks integration.
+
+The target External Location:
+
+| Item | Value |
+|---|---|
+| External Location name | `visidea_s3_tokyo` |
+| S3 path | `s3://<actual-bucket-name>/` |
+| AWS Region | ap-northeast-1 |
+
+## 5. AWS IAM Setup
+
+### 5.1 Temporary AWS Access
+
+Databricks requested temporary access to the AWS account.
+
+| Item | Value |
+|---|---|
+| Requestor | Databricks AWS account |
+| Requested access duration | 60 minutes |
+| Purpose | Create and configure the S3 access IAM Role |
+| Approval | Granted |
+
+The requested permissions were restricted to the specified IAM Role and included a required permissions boundary.
+
+The temporary access authorization is separate from the persistent IAM Role used for subsequent S3 access.
+
+### 5.2 IAM Storage Role
+
+The automated setup created an IAM Storage Role.
+
+Role name:
+
+`databricks-uc-7474653010551792-visidea_s3_tokyo`
+
+Purpose:
+- Allow Databricks to access the target S3 bucket through Unity Catalog.
+
+The role is separate from `databricks-cross-account-role`.
+
+### 5.3 Security Considerations
 
 - Follow the principle of least privilege.
 - Block all public access to the S3 bucket.
@@ -46,36 +90,46 @@ Important:
 - Prefer temporary credentials through IAM roles.
 - Keep infrastructure permissions separate from data access permissions.
 
-## 5. Authentication Approach
-
-Preferred approach:
-
-Use the Unity Catalog IAM Role integration for the Tokyo Serverless Workspace.
-
-The exact trust relationship and permission policy will be determined based on the Databricks setup flow and the authentication method supported by the workspace.
-
-Automated setup will be evaluated before manually creating IAM resources.
-
 ## 6. Implementation Status
 
 | Task | Status |
 |---|---|
 | S3 bucket creation | Completed |
 | IAM access design | Completed |
-| Authentication method verification | Pending |
-| IAM Role creation | Pending |
-| IAM Trust Policy | Pending |
-| IAM Permission Policy | Pending |
-| Storage Credential | Pending |
-| External Location | Pending |
+| Automated setup selected | Completed |
+| Temporary AWS access approval | Completed |
+| IAM Storage Role creation | Completed |
+| External Location creation | Pending |
+| Storage Credential verification | Pending |
 | S3 read/write validation | Pending |
 
-## 7. Next Steps
+## 7. Current Status
 
-1. Open the External Locations setup in Databricks.
-2. Check whether automated setup is available.
-3. Review the required AWS IAM permissions.
-4. Configure the IAM Role.
-5. Create the Storage Credential.
-6. Create the External Location.
-7. Validate read and write access to S3.
+The AWS IAM Storage Role has been created.
+
+During the IAM console refresh, the role briefly appeared twice in the list. After refreshing, only one entry remained.
+
+The Databricks External Location currently displays:
+
+`Pending location`
+
+The integration has not yet been validated.
+
+No S3 read/write tests have been performed.
+
+## 8. Next Steps
+
+1. Resume the External Location setup.
+2. Check the IAM Role configuration and permissions.
+3. Verify the Storage Credential.
+4. Confirm that the External Location becomes active.
+5. Test reading and writing data in S3.
+6. Update the implementation status after validation.
+
+## 9. Cost Considerations
+
+- IAM Role creation and maintenance do not normally incur direct AWS charges.
+- S3 storage and requests may incur charges.
+- Databricks Serverless compute is charged based on usage.
+- Avoid unnecessary Notebook sessions and Job executions.
+
