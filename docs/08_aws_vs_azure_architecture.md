@@ -106,9 +106,14 @@ The S3 bucket is configured with the following security settings:
 - Server-side encryption enabled (SSE-S3)
 - Data organized into `raw/`, `processed/`, and `curated/` prefixes
 
-The Databricks-to-S3 connection has passed the Unity Catalog permission checks.
+The Databricks-to-S3 connection passed all Unity Catalog permission checks.
 
-An actual file write/read test is tracked separately.
+An end-to-end file write/read test was also successfully completed:
+
+- Wrote `databricks_s3_test.txt` from Databricks Serverless to the S3 `raw/` prefix.
+- Confirmed the file exists in the AWS S3 Console.
+- Read the file back from Databricks.
+- Verified the file contents in both Databricks and the S3 Console.
 
 ## 5. Architecture and Cost Considerations
 
@@ -136,7 +141,8 @@ A customer-managed VPC design is documented separately as a potential future enh
 | Unity Catalog External Location | Completed |
 | Permission Validation | Passed |
 | Databricks Serverless Workspace (Tokyo) | Completed |
-| Actual S3 File Write/Read Test | Pending |
+| Actual S3 File Write/Read Test | Completed |
+| S3 File Verification in AWS Console | Completed |
 | Customer-Managed VPC | Design documented; not implemented |
 
 ## 7. Key Takeaways
@@ -157,10 +163,10 @@ The comparison highlights three important architectural principles:
 Potential areas for further investigation include:
 
 - Comparing Azure and AWS network architectures in more detail.
-- Implementing and validating the S3 file write/read workflow.
-- Reviewing least-privilege IAM policies.
+- Reviewing IAM policies and identifying opportunities to improve least-privilege access.
 - Evaluating private connectivity options.
 - Comparing operational costs under equivalent workloads.
+- Exploring customer-managed VPC deployment and its operational trade-offs.
 
 ---
 
