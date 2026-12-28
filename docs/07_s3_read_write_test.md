@@ -100,10 +100,10 @@ Hello from Databricks Serverless!
 | Select Serverless Compute | Completed |
 | Configure S3 target path | Completed |
 | Prepare write test code | Completed |
-| Execute write test | Pending |
-| Confirm file in S3 Console | Pending |
-| Execute read test | Pending |
-| Verify returned contents | Pending |
+| Execute write test | Completed |
+| Confirm file in S3 Console | Completed |
+| Execute read test | Completed |
+| Verify returned contents | Completed |
 
 ## 8. Cost Considerations
 
@@ -118,12 +118,23 @@ Before executing the notebook:
 
 S3 storage and request charges may also apply, although the cost of this small test is expected to be negligible.
 
-## 9. Next Steps
+## 9. Results and Next Steps
 
-1. Execute the write test.
-2. Confirm that the test file exists in the S3 bucket.
-3. Execute the read test.
-4. Verify the returned text.
-5. Update this document with the actual results.
+### Test Results
 
-The objective is to confirm an end-to-end data access flow from Databricks Serverless to Amazon S3 through Unity Catalog.
+The end-to-end S3 read/write test was successfully completed.
+
+- Databricks Serverless successfully wrote a text file to Amazon S3.
+- The file was confirmed in the AWS S3 Console.
+- The file contents were successfully read back from Databricks.
+- The file contents were also verified through the S3 Console.
+
+**Result: Successfully validated Databricks Serverless access to Amazon S3 through Unity Catalog External Location.**
+
+### Next Steps
+
+1. Update the AWS vs Azure architecture comparison based on the completed implementation.
+2. Review the IAM role configuration and access permissions.
+3. Consider additional security and governance improvements.
+
+The current implementation demonstrates a working integration between Databricks Serverless, Unity Catalog, and Amazon S3.
