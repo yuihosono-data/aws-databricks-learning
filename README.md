@@ -1,4 +1,4 @@
-# AWS × Databricks: Cloud Storage Access
+# AWS × Databricks: Architecture and Implementation Notes
 
 Technical documentation for configuring and validating secure access to Amazon S3 from Databricks using Unity Catalog.
 
