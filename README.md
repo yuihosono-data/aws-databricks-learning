@@ -63,4 +63,4 @@ The following configuration and validation steps are documented:
 
 ## Related Project
 
-For the project background, architecture diagrams, and key architectural insights, see the [visAIdea portfolio website](YOUR_WEBSITE_URL).
+For the project background, architecture diagrams, and key architectural insights, see the [visAIdea portfolio website](https://www.visaidea.com/projects/aws-databricks-data-access-architecture).
